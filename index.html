@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Module 1 — Interactive Quiz (30 questions)</title>
+  <style>
+    :root{--bg:#fffdf5;--card:#ffffff;--accent:#f7b733;--accent-dark:#e89c11}
+    body{font-family:Inter,Segoe UI,system-ui,Arial,sans-serif;background:linear-gradient(180deg,#fffefd 0%, #fff6e6 100%);margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+    .wrap{width:900px;max-width:96%;background:var(--card);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.08);padding:26px}
+    h1{margin:0 0 8px;font-size:20px}
+    p.lead{margin:0 0 18px;color:#555}
+    .question{font-size:18px;margin:20px 0}
+    .choices{display:flex;flex-direction:column;gap:10px}
+    .choice{padding:12px 14px;border-radius:8px;border:1px solid #eee;cursor:pointer}
+    .choice:hover{background:#f9f9f9}
+    .choice.correct{background:#e6f9ea;border-color:#66cc88}
+    .choice.wrong{background:#fff0f0;border-color:#f08080}
+    .controls{display:flex;align-items:center;justify-content:space-between;margin-top:18px}
+    button{background:var(--accent);border:none;padding:10px 14px;border-radius:8px;color:#fff;cursor:pointer}
+    button.secondary{background:#ddd;color:#333}
+    .status{font-weight:600}
+    .score{background:#f3f3f3;padding:8px 10px;border-radius:8px}
+    .small{font-size:13px;color:#666}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Module 1 — Revision: Choose a, b, c or d (30 questions)</h1>
+    <p class="lead">Click the correct answer. If you are right the quiz automatically goes to the next question. If you're wrong, the correct answer appears and you can press <strong>Next</strong>.</p>
+
+    <div id="quiz-area">
+      <div class="meta"><span id="qnum">1</span>/30 — <span class="score">Score: <span id="score">0</span></span></div>
+      <div class="question" id="question">Loading...</div>
+      <div class="choices" id="choices"></div>
+
+      <div class="controls">
+        <div class="status small" id="status">&nbsp;</div>
+        <div>
+          <button id="nextBtn" class="secondary" disabled>Next</button>
+          <button id="restartBtn" style="margin-left:8px;display:none">Restart</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Questions (transcribed from the image)
+    const questions = [
+      {q:"A: What's your favourite fruit?\nB: ______, of course.", choices:["Doughnuts","Bananas","Eggs","Peppers"],correct:1},
+      {q:"I have a big breakfast every day. Actually, it's my favourite ______.",choices:["snack","recipe","meal","menu"],correct:2},
+      {q:"A: Do you like football?\nB: I'm crazy about ______.",choices:["me","them","us","it"],correct:3},
+      {q:"Do you want ______ strawberry?",choices:["a","an","some","any"],correct:0},
+      {q:"How ______ glasses of water do you drink a day?",choices:["any","many","much","some"],correct:1},
+      {q:"I'd like a chocolate cupcake and some vanilla ice cream for ______.",choices:["dish","order","dessert","sauce"],correct:2},
+      {q:"______ lemons do we need for the lemonade?",choices:["How many","Any","How much","Some"],correct:0},
+      {q:"Can you ______ the fruit and put it in the yoghurt, please?",choices:["ask","look","fry","cut"],correct:3},
+      {q:"______ bread do you eat a day?",choices:["How many","A lot of","How much","Much"],correct:2},
+      {q:"The players are always ______ after a game, so they drink a lot of water.",choices:["hungry","thirsty","fresh","yummy"],correct:1},
+      {q:"Hey, Tony! We're over here. Can you see ______?",choices:["you","us","we","I"],correct:1},
+      {q:"Mum, can you ______ me a glass of juice, please?",choices:["get","wait","send","try"],correct:0},
+      {q:"Jane has a ______ of cereal for breakfast every morning.",choices:["glass","bottle","slice","bowl"],correct:3},
+      {q:"Can you make ______ a sandwich? I'm hungry.",choices:["me","her","I","my"],correct:0},
+      {q:"I love chocolate but it's not very healthy, so I only eat one ______ of chocolate a week.",choices:["can","bar","cup","bottle"],correct:1},
+
+      {q:"Andy doesn't often visit his grandparents, but he sends ______ lots of photos.",choices:["they","them","him","their"],correct:1},
+      {q:"Who's that girl over there? Do you know ______?",choices:["she","me","her","him"],correct:2},
+      {q:"I have ______ energy after a big breakfast.",choices:["lots","a lot of","some","any"],correct:1},
+      {q:"You must eat fruit and vegetables every day. They're ______ for you.",choices:["good","left","spicy","medium"],correct:0},
+      {q:"We've got ______ eggs and some cheese in the fridge. We can make a cheese omelette.",choices:["any","an","a lot","lots of"],correct:3},
+      {q:"Teenagers mustn't eat lots of fast food. It isn't ______.",choices:["tasty","best","healthy","hot"],correct:2},
+      {q:"A: ______\nB: No. I'd also like a glass of orange juice, please.",choices:["Anything else?","Is that all?","Can I take your order?","Would you like a drink?"],correct:1},
+      {q:"Can I have ______ mayonnaise with my tuna, please?",choices:["any","one","a","some"],correct:3},
+      {q:"______ is my favourite type of pasta.",choices:["Seafood","Mustard","Steak","Spaghetti"],correct:3},
+      {q:"We haven't got ______ tortillas, so we can't make tacos.",choices:["some","a","any","lot of"],correct:2},
+      {q:"______ some milk and some chocolate ice cream together, and you've got a chocolate milkshake.",choices:["Mix","Fry","Order","Try"],correct:0},
+      {q:"There are ______ apples in the fridge. Do you want one?",choices:["any","an","lots","some"],correct:3},
+      {q:"A: Have some chocolate and vanilla cake. It's delicious!\nB: No, thanks. I don't eat ______.",choices:["meat","fruit","sweets","fast food"],correct:2},
+      {q:"This dish doesn't look fresh. I don't want to ______ it.",choices:["ask","try","wait","fry"],correct:1},
+      {q:"A: Anything else?\nB: I'd also like ______ doughnut with my coffee, please.",choices:["an","some","a","lots of"],correct:2}
+    ];
+
+    let idx = 0; let score = 0;
+    const qnum = document.getElementById('qnum');
+    const questionEl = document.getElementById('question');
+    const choicesEl = document.getElementById('choices');
+    const scoreEl = document.getElementById('score');
+    const statusEl = document.getElementById('status');
+    const nextBtn = document.getElementById('nextBtn');
+    const restartBtn = document.getElementById('restartBtn');
+
+    function render(){
+      if(idx>=questions.length){
+        questionEl.innerHTML = `Quiz finished! Your score: ${score}/${questions.length}`;
+        choicesEl.innerHTML = '';
+        qnum.textContent = questions.length;
+        statusEl.textContent = '';
+        nextBtn.disabled = true;
+        restartBtn.style.display = 'inline-block';
+        return;
+      }
+      const item = questions[idx];
+      qnum.textContent = idx+1;
+      questionEl.textContent = item.q;
+      choicesEl.innerHTML = '';
+      statusEl.textContent = '';
+      nextBtn.disabled = true;
+      restartBtn.style.display = 'none';
+      item.choices.forEach((ch,i)=>{
+        const b = document.createElement('div');
+        b.className = 'choice';
+        b.textContent = String.fromCharCode(97+i)+'. '+ch;
+        b.dataset.index = i;
+        b.addEventListener('click', ()=> onChoose(b, i));
+        choicesEl.appendChild(b);
+      });
+    }
+
+    function onChoose(el, choiceIndex){
+      if(nextBtn.disabled===false && statusEl.textContent.includes('Wrong')){
+        // already answered incorrectly
+        return;
+      }
+      const item = questions[idx];
+      const correctIndex = item.correct;
+      // disable further clicks
+      Array.from(choicesEl.children).forEach(c=>c.style.pointerEvents='none');
+
+      if(choiceIndex===correctIndex){
+        el.classList.add('correct');
+        statusEl.textContent = 'Correct! Moving to next question...';
+        score++;
+        scoreEl.textContent = score;
+        // short delay then next
+        setTimeout(()=>{ idx++; render(); }, 900);
+      } else {
+        el.classList.add('wrong');
+        // highlight the correct one
+        const correctEl = choicesEl.children[correctIndex];
+        if(correctEl) correctEl.classList.add('correct');
+        statusEl.textContent = `Wrong. The correct answer is: ${String.fromCharCode(97+correctIndex)}. ${item.choices[correctIndex]}`;
+        // enable Next to continue
+        nextBtn.disabled = false;
+      }
+    }
+
+    nextBtn.addEventListener('click', ()=>{
+      idx++; render();
+    });
+
+    restartBtn.addEventListener('click', ()=>{
+      idx = 0; score = 0; scoreEl.textContent = score; nextBtn.disabled = true; render();
+    });
+
+    // init
+    render();
+  </script>
+</body>
+</html>
